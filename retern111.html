@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Недельный трекер прогресса</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: #1e1e2f;
+            color: #e0e0e0;
+            max-width: 1100px; /* немного шире для двух колонок */
+            margin: 30px auto;
+            padding: 20px;
+        }
+        h1 {
+            text-align: center;
+            color: #c4b5fd;
+        }
+        .subtitle {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        /* --- Сетка для карточек сфер --- */
+        .spheres-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr; /* две равные колонки */
+            gap: 24px; /* расстояние между карточками */
+            margin-bottom: 20px;
+        }
+
+        /* Карточка сферы */
+        .sphere-card {
+            background-color: #2d2d44;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.4);
+        }
+        h2 {
+            margin: 0 0 15px 0;
+            color: #a78bfa;
+            font-size: 24px;
+        }
+        /* Заголовки дней */
+        .days-header {
+            display: grid;
+            grid-template-columns: 2fr repeat(7, 1fr);
+            gap: 8px;
+            margin-bottom: 12px;
+            text-align: center;
+            font-weight: bold;
+            color: #9ca3af;
+            font-size: 14px;
+        }
+        .days-header span {
+            padding: 6px 0;
+        }
+        /* Строка задачи */
+        .task-row {
+            display: grid;
+            grid-template-columns: 2fr repeat(7, 1fr);
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .task-name {
+            font-size: 16px;
+            padding-right: 10px;
+            word-break: break-word;
+        }
+        .task-row input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin: auto;
+            cursor: pointer;
+            accent-color: #7c3aed;
+        }
+        .today-column {
+            background-color: rgba(124, 58, 237, 0.2);
+            border-radius: 4px;
+        }
+        /* Прогресс-бар */
+        .progress-bar-bg {
+            background-color: #444;
+            border-radius: 20px;
+            height: 28px;
+            width: 100%;
+            margin-top: 18px;
+            overflow: hidden;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #6d28d9, #a78bfa);
+            border-radius: 20px;
+            transition: width 0.4s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: bold;
+            color: white;
+        }
+        /* Кнопка сброса */
+        .button-row {
+            text-align: center;
+            margin: 20px 0 10px;
+        }
+        button {
+            background-color: #7c3aed;
+            border: none;
+            color: white;
+            padding: 12px 24px;
+            font-size: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background-color: #6d28d9;
+        }
+
+        /* Для мобильных — если экран узкий, переводим в одну колонку */
+        @media (max-width: 700px) {
+            .spheres-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>📅 Мой недельный прогресс</h1>
+    <p class="subtitle">Отмечай выполненные дни. Всё сохраняется автоматически.</p>
+
+    <!-- ОБЁРТКА С КОЛОНКАМИ -->
+    <div class="spheres-container">
+
+        <!-- Сфера: Спорт -->
+        <div class="sphere-card" id="sport">
+            <h2>💪 Спорт</h2>
+            <div class="days-header">
+                <span>Задача</span><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
+            </div>
+            <div class="task-row" data-task="0">
+                <span class="task-name">Тренировка в зале</span>
+                <input type="checkbox" class="task" data-day="0">
+                <input type="checkbox" class="task" data-day="1">
+                <input type="checkbox" class="task" data-day="2">
+                <input type="checkbox" class="task" data-day="3">
+                <input type="checkbox" class="task" data-day="4">
+                <input type="checkbox" class="task" data-day="5">
+                <input type="checkbox" class="task" data-day="6">
+            </div>
+            <div class="task-row" data-task="1">
+                <span class="task-name">10 000 шагов</span>
+                <input type="checkbox" class="task" data-day="0">
+                <input type="checkbox" class="task" data-day="1">
+                <input type="checkbox" class="task" data-day="2">
+                <input type="checkbox" class="task" data-day="3">
+                <input type="checkbox" class="task" data-day="4">
+                <input type="checkbox" class="task" data-day="5">
+                <input type="checkbox" class="task" data-day="6">
+            </div>
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="sport-progress">0%</div>
+            </div>
+        </div>
+
+        <!-- Сфера: Учеба -->
+        <div class="sphere-card" id="study">
+            <h2>📚 Учеба</h2>
+            <div class="days-header">
+                <span>Задача</span><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
+            </div>
+            <div class="task-row" data-task="0">
+                <span class="task-name">Изучить новую тему (2 ч)</span>
+                <input type="checkbox" class="task" data-day="0">
+                <input type="checkbox" class="task" data-day="1">
+                <input type="checkbox" class="task" data-day="2">
+                <input type="checkbox" class="task" data-day="3">
+                <input type="checkbox" class="task" data-day="4">
+                <input type="checkbox" class="task" data-day="5">
+                <input type="checkbox" class="task" data-day="6">
+            </div>
+            <div class="task-row" data-task="1">
+                <span class="task-name">Сделать домашнее задание</span>
+                <input type="checkbox" class="task" data-day="0">
+                <input type="checkbox" class="task" data-day="1">
+                <input type="checkbox" class="task" data-day="2">
+                <input type="checkbox" class="task" data-day="3">
+                <input type="checkbox" class="task" data-day="4">
+                <input type="checkbox" class="task" data-day="5">
+                <input type="checkbox" class="task" data-day="6">
+            </div>
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="study-progress">0%</div>
+            </div>
+        </div>
+
+        <!-- Сфера: Саморазвитие -->
+        <div class="sphere-card" id="self">
+            <h2>🧘 Саморазвитие</h2>
+            <div class="days-header">
+                <span>Задача</span><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
+            </div>
+            <div class="task-row" data-task="0">
+                <span class="task-name">Читать книгу 30 мин</span>
+                <input type="checkbox" class="task" data-day="0">
+                <input type="checkbox" class="task" data-day="1">
+                <input type="checkbox" class="task" data-day="2">
+                <input type="checkbox" class="task" data-day="3">
+                <input type="checkbox" class="task" data-day="4">
+                <input type="checkbox" class="task" data-day="5">
+                <input type="checkbox" class="task" data-day="6">
+            </div>
+            <div class="task-row" data-task="1">
+                <span class="task-name">Медитация 10 мин</span>
+                <input type="checkbox" class="task" data-day="0">
+                <input type="checkbox" class="task" data-day="1">
+                <input type="checkbox" class="task" data-day="2">
+                <input type="checkbox" class="task" data-day="3">
+                <input type="checkbox" class="task" data-day="4">
+                <input type="checkbox" class="task" data-day="5">
+                <input type="checkbox" class="task" data-day="6">
+            </div>
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="self-progress">0%</div>
+            </div>
+        </div>
+
+    </div><!-- конец .spheres-container -->
+
+    <div class="button-row">
+        <button id="resetBtn">🔄 Новая неделя (сбросить всё)</button>
+    </div>
+
+    <script>
+        (function() {
+            const STORAGE_KEY = 'weeklyProgressTracker';
+            const spheres = ['sport', 'study', 'self'];
+
+            // Загрузка сохранённых данных
+            function loadProgress() {
+                try {
+                    const saved = localStorage.getItem(STORAGE_KEY);
+                    return saved ? JSON.parse(saved) : {};
+                } catch (e) {
+                    return {};
+                }
+            }
+
+            // Сохранение данных
+            function saveProgress(state) {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            }
+
+            // Обновление процентов и прогресс-баров
+            function refreshAllProgress() {
+                const state = loadProgress();
+                spheres.forEach(sphereId => {
+                    const card = document.getElementById(sphereId);
+                    if (!card) return;
+                    const checkboxes = card.querySelectorAll('.task');
+                    let total = checkboxes.length;
+                    let checked = 0;
+
+                    checkboxes.forEach(cb => {
+                        const row = cb.closest('.task-row');
+                        const taskIdx = row.getAttribute('data-task');
+                        const dayIdx = cb.getAttribute('data-day');
+                        const key = `${sphereId}_${taskIdx}_${dayIdx}`;
+                        if (cb.checked) {
+                            state[key] = true;
+                            checked++;
+                        } else {
+                            delete state[key];
+                        }
+                    });
+
+                    saveProgress(state);
+
+                    let percent = total > 0 ? Math.round((checked / total) * 100) : 0;
+                    const bar = document.getElementById(sphereId + '-progress');
+                    if (bar) {
+                        bar.style.width = percent + '%';
+                        bar.textContent = percent + '%';
+                        bar.style.background = percent === 100 ?
+                            "linear-gradient(90deg, #10b981, #34d399)" :
+                            "linear-gradient(90deg, #6d28d9, #a78bfa)";
+                    }
+                });
+            }
+
+            // Восстановление чекбоксов из памяти
+            function restoreCheckboxes() {
+                const state = loadProgress();
+                spheres.forEach(sphereId => {
+                    const card = document.getElementById(sphereId);
+                    if (!card) return;
+                    const checkboxes = card.querySelectorAll('.task');
+                    checkboxes.forEach(cb => {
+                        const row = cb.closest('.task-row');
+                        const taskIdx = row.getAttribute('data-task');
+                        const dayIdx = cb.getAttribute('data-day');
+                        const key = `${sphereId}_${taskIdx}_${dayIdx}`;
+                        cb.checked = state[key] === true;
+                    });
+                });
+            }
+
+            // Сброс всех галочек
+            function resetWeek() {
+                if (confirm('Точно сбросить все галочки для новой недели?')) {
+                    localStorage.removeItem(STORAGE_KEY);
+                    document.querySelectorAll('.task').forEach(cb => cb.checked = false);
+                    refreshAllProgress();
+                }
+            }
+
+            // Подсветка сегодняшнего дня
+            function highlightToday() {
+                document.querySelectorAll('.today-column').forEach(el => el.classList.remove('today-column'));
+                const day = new Date().getDay();
+                const todayIdx = day === 0 ? 6 : day - 1;
+                document.querySelectorAll(`.task[data-day="${todayIdx}"]`).forEach(cb => {
+                    cb.classList.add('today-column');
+                });
+            }
+
+            // Привязка событий
+            function bindEvents() {
+                document.querySelectorAll('.task').forEach(cb => {
+                    cb.removeEventListener('change', refreshAllProgress);
+                    cb.addEventListener('change', refreshAllProgress);
+                });
+                const resetBtn = document.getElementById('resetBtn');
+                if (resetBtn) {
+                    resetBtn.removeEventListener('click', resetWeek);
+                    resetBtn.addEventListener('click', resetWeek);
+                }
+            }
+
+            // Старт
+            window.addEventListener('DOMContentLoaded', () => {
+                restoreCheckboxes();
+                refreshAllProgress();
+                highlightToday();
+                bindEvents();
+            });
+        })();
+    </script>
+</body>
+</html>
